@@ -1,0 +1,26 @@
+name: Build Nawa
+on: workflow_dispatch
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: cp .env.example .env
+      - run: yarn install --frozen-lockfile
+      - run: ./gradlew assembleProdRelease -PreactNativeArchitectures=arm64-v8a
+        working-directory: android
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nawa-apk
+          path: android/app/build/outputs/apk/**/*.apk
